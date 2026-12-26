@@ -1,0 +1,21 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Piximp — Faction War</title>
+<style>body{background:#08080f;color:#fff;font-family:ui-monospace,monospace;text-align:center;padding:24px}
+.bar{height:34px;border-radius:99px;overflow:hidden;display:flex;max-width:640px;margin:18px auto;background:#222}
+.g{background:linear-gradient(90deg,#0891b2,#22d3ee)} .r{background:linear-gradient(90deg,#991b1b,#ef4444)}
+textarea{width:100%;max-width:640px;height:90px;background:#111;color:#fff;border-radius:12px;padding:10px}
+button{padding:12px 22px;border-radius:12px;border:0;font-weight:900;background:#ff3ea5;color:#fff}</style></head>
+<body><h1>PIXIMP FACTION WAR</h1><p>Anonymous. No signups. Paste your War Report code.</p>
+<div class="bar"><div class="g" id="g" style="width:50%"></div><div class="r" id="r" style="width:50%"></div></div>
+<p id="score">Guardians 0 — 0 Rogue</p>
+<textarea id="code" placeholder="Paste War Report code from the game"></textarea><br><br>
+<button onclick="submitCode()">Submit to the War</button><p id="msg"></p>
+<script>
+async function load(){try{const d=await(await fetch('/api/totals')).json();
+ const t=Math.max(1,d.Guardians+d.Rogue);
+ g.style.width=(d.Guardians/t*100)+'%';r.style.width=(d.Rogue/t*100)+'%';
+ score.textContent=`Guardians ${d.Guardians} — ${d.Rogue} Rogue`;}catch(e){}}
+async function submitCode(){const res=await fetch('/api/submit',{method:'POST',body:code.value.trim()});
+ msg.textContent=await res.text();load()}
+load();setInterval(load,30000);
+</script></body></html>
