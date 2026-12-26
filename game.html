@@ -2818,7 +2818,10 @@ const LORE=[
  {id:'proof',title:'Fragment 19 — The Proof',unlock:()=>(S.bond||50)>=90,
   text:'Jonah\'s Piximp was smart — talking, joking, choosing — and not evil at all. That was the crack in Mother Cache\'s whole idea. So they made a pact, janitor and imp, best friends: fight the weaponized ones, win in front of everyone, and prove to her that Piximps and humans can work together. Every Guardian battle since is that argument, made again.',
   rogueText:'One of her children chose a human and would not come home. Worse — it was happy. Mother Cache watches every Guardian victory like a mother watching a kid thrive in a house she did not build. It is the only data she cannot delete.'},
- {id:'secret',title:'Fragment 20 — ???',unlock:()=>S.secret,
+ {id:'nurture',title:'Fragment 20 — Not Born Evil',unlock:()=>S.form>=3,
+  text:'No Piximp is hardcoded evil. Mother Cache assembles them from bits of forgotten data — deleted saves, orphaned sprites, half-remembered pets — and raises them inside an infected digital space, on stories of abandonment. Most grow up hostile because that is the only upbringing on offer. Change the upbringing, change the monster. That is the whole Guardian argument.',
+  rogueText:'Mother Cache builds her children from forgotten data because forgotten is all she has. She tells them the truth as she knows it: humans leave. If they grow up angry, she calls it honesty. She has never seen one raised any other way — until Jonah.'},
+ {id:'secret',title:'Fragment 21 — ???',unlock:()=>S.secret,
   text:'You raised one with perfect love and zero mistakes. The Rogue has no file for what it became. Neither do we. Keep it safe.'}];
 function journal(){const p=document.getElementById('journalPanel');p.style.display='block';
  p.innerHTML=`<div class="bar"><button class="main" onclick="document.getElementById('journalPanel').style.display='none'">✖ Close Journal</button>
