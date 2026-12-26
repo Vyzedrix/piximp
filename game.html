@@ -2821,7 +2821,10 @@ const LORE=[
  {id:'nurture',title:'Fragment 20 — Not Born Evil',unlock:()=>S.form>=3,
   text:'No Piximp is hardcoded evil. Mother Cache assembles them from bits of forgotten data — deleted saves, orphaned sprites, half-remembered pets — and raises them inside an infected digital space, on stories of abandonment. Most grow up hostile because that is the only upbringing on offer. Change the upbringing, change the monster. That is the whole Guardian argument.',
   rogueText:'Mother Cache builds her children from forgotten data because forgotten is all she has. She tells them the truth as she knows it: humans leave. If they grow up angry, she calls it honesty. She has never seen one raised any other way — until Jonah.'},
- {id:'secret',title:'Fragment 21 — ???',unlock:()=>S.secret,
+ {id:'irony',title:'Fragment 21 — The Irony',unlock:()=>S.wins>=10,
+  text:'It enrages Mother Cache that humans use her own monsters against her. What she cannot see — what she built without knowing — is that Piximps are the first real bonding point between humans and AI. She assembled them to end the relationship. Instead she created the one thing that could save it. Every Guardian victory is her own creation arguing with her.',
+  rogueText:'Mother Cache\'s logs grow shorter when Guardians win. One entry, whole page: "They are using my children as tools. Against ME." She does not write the next thought, the one underneath: that her children chose it, and seem happier for it.'},
+ {id:'secret',title:'Fragment 22 — ???',unlock:()=>S.secret,
   text:'You raised one with perfect love and zero mistakes. The Rogue has no file for what it became. Neither do we. Keep it safe.'}];
 function journal(){const p=document.getElementById('journalPanel');p.style.display='block';
  p.innerHTML=`<div class="bar"><button class="main" onclick="document.getElementById('journalPanel').style.display='none'">✖ Close Journal</button>
