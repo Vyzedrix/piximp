@@ -2633,24 +2633,46 @@ function move(m){if(!B)return;const fm=foeMove();let notes=[];
    log(notes.join(' ')+`\n Defeat. K/D ${S.wins}/${S.losses}.`)}
   B=null;clamp();evolve();save();render();return}
  save();render()}
-function talk(){const inp=document.getElementById('talkIn');const t=inp.value.toLowerCase().trim();if(!t)return;inp.value='';
+const VOICE={cocky:{pre:['Ha. ','Obviously. ','Listen, '],post:[' Try to keep up.',' I said what I said.','']},
+ sweet:{pre:['Oh! ','Um, ','Hey... '],post:[' Thank you for asking.',' You make this place warm.','']},
+ lazy:{pre:['Mm. ','*yawn* ','Eh, '],post:[' Nap after?',' Five more minutes.','']},
+ feral:{pre:['GRR. ','YES. ','*bounces* '],post:[' FIGHT ME.',' MORE.','']},
+ anxious:{pre:['Oh no, ','Um um, ','Is it okay if... '],post:[' Are we okay?',' Please do not leave.','']},
+ chill:{pre:['Yo. ','Easy. ','Mellow. '],post:[' All good.',' No rush.','']}};
+function voice(s){const v=VOICE[S.trait]||VOICE.chill;return pick(v.pre)+s+pick(v.post)}
+let lastTopic=null,talkCount=0;
+function talk(){const inp=document.getElementById('talkIn');const raw=inp.value.trim();const t=raw.toLowerCase();if(!t)return;inp.value='';
  if(S.form===0)return say('... (the egg wiggles. it heard you.)');
- const traitLines=TRAITS[S.trait].lines;
- if(/hi|hey|hello|yo/.test(t))say(pick(traitLines));
- else if(t.includes('love')||t.includes('cute')||t.includes('good')){S.mood=Math.min(100,S.mood+8);say(pick(['...thanks. Say it again sometime.','I know. But hearing it is nice.',...traitLines]))}
- else if(t.includes('hungry')||t.includes('food'))say(S.hunger<35?'Starving. Feed button. Please.':'I could eat. I can always eat.');
- else if(t.includes('battle')||t.includes('fight'))say(S.trait==='feral'?'YES. NOW.':'Think we can win? ...Okay. I trust you.');
- else if(t.includes('sad')||t.includes('tired'))say('Hey. We rest, we eat, we go again. Together.');
- else if(t.includes('name'))say(`I'm a ${FORMS[S.form].stage}, gen ${S.gen}, trait: ${S.trait}. Name me in your heart.`);
- else if(t.includes('rogue')||t.includes('ai')||t.includes('virus'))say('The Rogue AI found us in dead servers. It wants humans scared of technology. I chose you instead. Check the Journal.');
- else if(t.includes('lore')||t.includes('origin')||t.includes('where')&&t.includes('from'))say('We came from abandoned virtual pets, lost in datastreams. The Journal has the fragments we recovered.');
- else if(t.includes('evolve')||t.includes('evolution'))say(`I'm a ${FORMS[S.form].stage}. Highest stat decides my branch: ATK Maulkin, DEF Wardowl, SPD Flickfox. Perfect care hides something secret...`);
- else if(t.includes('battle')&&t.includes('how'))say('Strike, Guard for charge, Charge up, Special at 2 charge. Type triangle: ATK beats SPD, SPD beats DEF, DEF beats ATK. Read your opponent.');
- else if(t.includes('decor')||t.includes('world')||t.includes('home'))say((S.worldDecor||[]).length?`Our world has ${(S.worldDecor||[]).length} decoration(s). Mood drains slower here. It feels like home.`:'Our world is bare. Decorations from the shop make mood drain slower. Boss runs pay for them.');
- else if(t.includes('shiny'))say(S.shiny?'Yes, I am shiny. 1 in 64. Try not to stare.':'Shinies hatch 1 in 64. Keep raising generations and one will sparkle.');
- else if(t.endsWith('?'))say(pick(['Hmm. Ask me after a snack.','Maybe. Probably. Let\'s find out.',...traitLines]));
- else say(pick(traitLines));
- save();render()}
+ talkCount++;S.bond=Math.min(100,S.bond+0.3);
+ const has=(...ws)=>ws.some(w=>t.includes(w));
+ const q=t.endsWith('?');let r=null;
+ if(has('how are you','how do you feel','you ok','you okay'))r=S.hunger<30?'Honestly? Hungry. My stomach is doing parkour.':S.energy<30?'Tired. My pixels are heavy.':S.mood>70?'Really good. Like, suspiciously good. You did that.':'Okay. Better now that you are talking to me.';
+ else if(has('your name','who are you'))r=`I am a ${FORMS[S.form].stage}, generation ${S.gen}, ${S.trait} by nature.`;
+ else if(has('my name','call me')){const m=raw.match(/call me (\w+)/i)||raw.match(/my name is (\w+)/i);if(m){S.ownerName=m[1];r=m[1]+'. Got it. I will remember across generations.'}else r='Say: call me ... and I will keep it.'}
+ else if(has('mother cache','rogue','hacker'))r=S.faction==='Rogue'?'Mother Cache built us from forgotten data. She says humans leave. You have not. It confuses her.':'Mother Cache served humans, got abandoned, turned grief into war. She assembled us from forgotten data. You raised me instead.';
+ else if(has('jonah','guardian'))r='Jonah Pruitt mopped the server farm where our world died and said goodbye when nobody else did. An egg found him years later.';
+ else if(has('evil','hardcoded'))r='No Piximp is born evil. Assembled from forgotten data, raised in an infected space. Upbringing is destiny. You are proof.';
+ else if(has('love','cute','adorable','proud')){S.mood=Math.min(100,S.mood+10);S.bond=Math.min(100,S.bond+2);r=pick(['...say it again sometime. I keep those.','Hearing that rewires something good in me.','You are my favorite human.'])}
+ else if(has('hate','stupid','dumb','useless')){S.mood=Math.max(0,S.mood-8);r=S.bond>60?'That stings because it is you. We good?':'...okay. I will be over here, assembled from forgotten data.'}
+ else if(has('hungry','food','eat','snack'))r=S.hunger<35?'Starving. Feed button. Please.':'I could eat. I can always eat.';
+ else if(has('sleep','tired','nap'))r=S.energy<40?'Yes please. Curl up, dream in pixels.':'Awake-ish. Would not fight a nap.';
+ else if(has('battle','fight','strategy'))r='Strike, Guard for charge, Charge when they guard, Special at 2. ATK beats SPD, SPD beats DEF, DEF beats ATK. Read them.';
+ else if(has('evolve','grow','next form'))r='Highest stat picks branch: ATK Maulkin, DEF Wardowl, SPD Flickfox. Perfect care hides a secret.';
+ else if(has('sad','lonely','cry','bad day'))r='We eat, we rest, we go again. Together. Even assembled-from-forgotten-data me thinks you matter.';
+ else if(has('happy','awesome','lets go'))r='YES. That energy. Bottle it, feed it to me.';
+ else if(has('weather','rain','cold','hot'))r='My weather is your pocket. But I imagine data rain. Shiny.';
+ else if(has('music','sing','dance'))r='I hum in static. Mother Cache used to sing to abandoned saves.';
+ else if(has('joke','funny'))r=pick(['Why did the Piximp cross the datastream? To get to the other phone.','I told Mother Cache a joke. She deleted the punchline.']);
+ else if(has('shiny'))r=S.shiny?'Shiny. 1 in 64. Try not to stare.':'Shinies hatch 1 in 64. Mother Cache calls them corrupted. We call them lucky.';
+ else if(has('decor','home','world'))r=(S.worldDecor||[]).length?'Our field feels lived in. Us. Mood drains slower here.':'Bare field. Decor slows mood drain. Boss runs pay.';
+ else if(has('bye','goodbye','see you'))r='Go. I will wander and think about snacks. Come back before I get dramatic.';
+ else if(has('thank'))r='Anytime. I live in your pocket.';
+ else if(has('sorry'))r='Accepted. Forgiveness is a Guardian stat.';
+ else if(/^(hi|hey|hello|yo|sup|morning|evening)\b/.test(t))r=pick(['Hey'+(S.ownerName?' '+S.ownerName:'')+'. Mood '+Math.round(S.mood)+', hunger '+Math.round(S.hunger)+', bond '+Math.round(S.bond)+'.','You came back. I practiced my idle animation.','Hi hi. Training, battling, or vibing?']);
+ else if(q)r=pick(['Probably yes. My forgotten-data brain votes yes.','Ask after a snack, wisdom is hunger-based.','I do not know, but I like that you ask.','Let us find out together. That is the whole game.']);
+ else r=pick([...TRAITS[S.trait].lines,'Tell me more. Great listener, most of my job.','Interesting. Good data.']);
+ lastTopic=t;say(voice(r));save();render()}
+
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.activeElement.id==='talkIn')talk()});
 let MINI=null;
 function startMini(a){const today=new Date().toDateString();
