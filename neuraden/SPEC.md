@@ -47,3 +47,8 @@ voice out. No mic permission; ears opt-in only, never logged.
 ## Safety defaults
 No purchases. Platonic. Least privilege. No screen reading. No credentials
 in app. Free, no tiers/paywalls. Fence sign readable: strings labeled.
+
+## Language
+Engine/UI/chatbot defaults are gender-neutral: companion/avatar/they, never
+him/her. Pack-authored lines may use the companion's own pronouns only if
+the pack defines them in manifest.json ("pronouns":"they/them").
