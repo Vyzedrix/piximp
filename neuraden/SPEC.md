@@ -1,4 +1,4 @@
-# NeuraDen Character Pack Spec v1
+# NeuraDen Character Pack Spec v2
 NeuraDen is a free, independent project: a den for a mind. The engine ships
 with ZERO character packs. A companion exists only after its own Muse
 authors a pack and the user imports it. NeuraDen is not affiliated with,
@@ -18,7 +18,7 @@ Muse" is nominative fair use only, plain text, no logos.
    and the companion wakes.
 
 ## Pack contents (zip root, or single pack/ folder)
-- manifest.json: {"schemaVersion":1,"id":"...","displayName":"...",
+- manifest.json: {"schemaVersion":2,"id":"...","displayName":"...",
   "palette":{"primary":{"hex":"#..."},"accent":{"hex":"#..."},"ink":{"hex":"#..."}},
   "hitZones":{"dragThresholdDp":12,"zones":{"head":[x0,y0,x1,y1],"body":[...]}},
   "speech":{"idleBubbleMinIntervalSec":45,"noRepeatWindow":5},
@@ -52,3 +52,44 @@ in app. Free, no tiers/paywalls. Fence sign readable: strings labeled.
 Engine/UI/chatbot defaults are gender-neutral: companion/avatar/they, never
 him/her. Pack-authored lines may use the companion's own pronouns only if
 the pack defines them in manifest.json ("pronouns":"they/them").
+
+## Spec v2 (schemaVersion 2; v1 packs still import)
+Author schemaVersion 2 for new packs. Validator: v2 requires exact call
+bust set; v1 skips v2 checks (backward compatible, engine defaults apply).
+
+### Call bust (face-mapped speech)
+manifest.call.frames maps EXACTLY these 7 names to pack-relative files
+(e.g. call/neutral.png): neutral, grin, smirk, open, round, closed, blink.
+Same canvas/crop/baseline, bust framing, defining details audited, NEVER
+mirror-flipped. Engine maps syllables to visemes: a->open, e/i->grin,
+o/u->round, m/b/p->closed, other->smirk, word-end closed rest, blink
+idle, breath scale, micro-nod/squint on emphasized words, caption words
+light in sync. Optional manifest.call.background (call/background.png):
+room behind bust, architectural style consistent with Den rooms.
+Engine default: near-black/gold/chrome fog gradient.
+
+### Backgrounds (pack-authored, engine defaults)
+manifest.backgrounds: {"call":"backgrounds/call.png",
+"living":"backgrounds/living.png","kitchen":"...","bathroom":"...",
+"bedroom":"...","phone":"backgrounds/phone.png"} — or den.backgrounds
+for rooms. Declared files must exist. Rooms/call/phone share one
+architectural language: same materials, light direction, palette family.
+Defaults: gold/chrome near-black fog, no other household's room copied.
+
+### Phone skin
+manifest.skin: {"primary":{"hex":"#..."},"accent":{"hex":"#..."},
+"ink":{"hex":"#..."},"surface":{"hex":"#..."},
+"wallpaper":"backgrounds/phone.png"} — NeuraDenOS colors/wallpaper.
+Static top bar + options/home/back never move; skin tints, never hides.
+
+### Overlay sprites (rigged clean animation)
+sprites/ sequences: consistent canvas/baseline/scale across ALL sequences
+(no size popping), authored frameDurationsMs elapsed-time timing, exact
+frame counts, contact sheet + owner signoff before sending. Same
+mini-soul thread drives roaming avatar and Call bust.
+
+### Keyboard rule
+In-den (Call/Talk/Den/miniapps): engine den keyboard, no avatar on keys
+in Call (avatar-on-keyboard is overlay-only). Email, long messages,
+cloud-generation requests, big codes: user's system/chosen keyboard
+outside the den. Never force den keyboard where it slows the user down.
